@@ -81,3 +81,47 @@ describe('publication sidebar configuration', () => {
     expect(fallback.options).not.toHaveProperty('sidebar');
   });
 });
+
+vi.mock('@f5-sales-demo/starlight-llms-txt', () => ({
+  default: (options: Record<string, unknown>) => ({ name: 'llms-test', options }),
+}));
+
+describe('Ansible publication', () => {
+  it('preserves the English prefix and keeps folder-based navigation', () => {
+    const temporary = mkdtempSync(join(tmpdir(), 'ansible-sidebar-'));
+    vi.stubEnv('CONTENT_DIR', temporary);
+    try {
+      writeFileSync(join(temporary, 'quickstart.mdx'), '---\ntitle: Generate a project\n---\n');
+      const config = createF5xcDocsConfig({ base: '/ansible/', githubRepository: 'f5-sales-demo/ansible' });
+      const starlight = config.integrations?.[0] as unknown as { options: Record<string, unknown> };
+      expect(config.redirects).toEqual({ '/': '/ansible/en/' });
+      expect(starlight.options).toMatchObject({
+        locales: { en: { label: 'English', lang: 'en' } },
+        defaultLocale: 'en',
+        sidebar: [{ slug: 'quickstart' }],
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  });
+
+  it('forwards supported minify options, including explicit false', () => {
+    vi.stubEnv(
+      'LLMS_CONFIG',
+      JSON.stringify({
+        minify: { whitespace: false, caution: false, danger: false, note: true, tip: 'false', extra: true },
+      }),
+    );
+    try {
+      const config = createF5xcDocsConfig({ githubRepository: 'f5-sales-demo/ansible' });
+      const starlight = config.integrations?.[0] as unknown as {
+        options: { plugins: Array<{ name: string; options?: Record<string, unknown> }> };
+      };
+      const publisher = starlight.options.plugins.find(({ name }) => name === 'llms-test');
+      expect(publisher?.options?.minify).toEqual({ whitespace: false, caution: false, danger: false, note: true });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

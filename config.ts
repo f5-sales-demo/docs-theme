@@ -37,6 +37,24 @@ import { buildSubcategorySidebar } from './src/utils/subcategory-sidebar.ts';
 export type { LocaleConfig } from './src/i18n/locales.ts';
 export { f5xcDefaultLocales } from './src/i18n/locales.ts';
 
+type LlmsMinifyOptions = NonNullable<NonNullable<Parameters<typeof starlightLlmsTxt>[0]>['minify']>;
+
+function llmsMinifyOptions(value: unknown): LlmsMinifyOptions | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+
+  const settings = value as Record<string, unknown>;
+  const options: LlmsMinifyOptions = {};
+  for (const key of ['note', 'tip', 'caution', 'danger', 'details', 'whitespace'] as const) {
+    const setting = settings[key];
+    if (typeof setting === 'boolean') options[key] = setting;
+  }
+  const selectors: unknown = settings.customSelectors;
+  if (Array.isArray(selectors) && selectors.every((selector) => typeof selector === 'string')) {
+    options.customSelectors = selectors;
+  }
+  return options;
+}
+
 interface ProgressiveCorpusPolicy {
   taxonomy?: {
     levels: ['category', 'subcategory'];
@@ -336,6 +354,7 @@ export function createF5xcDocsConfig(options: F5xcDocsConfigOptions = {}) {
             optionalLinks: llmsOptionalLinks,
             sidebarNav: true,
             tieredHierarchy: true,
+            minify: llmsMinifyOptions(llmsConfig.minify),
             promote: llmsConfig.promote || ['index*', 'overview*'],
             demote: llmsConfig.demote || ['references*'],
             ...(llmsConfig.exclude ? { exclude: llmsConfig.exclude } : {}),

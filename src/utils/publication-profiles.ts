@@ -11,6 +11,11 @@ interface PublicationProfile {
 
 /** Repository publication decisions shared by navigation and site configuration. */
 export const publicationProfiles: Record<string, PublicationProfile> = {
+  ansible: {
+    locales: { en: { label: 'English', lang: 'en' } },
+    defaultLocale: 'en',
+  },
+
   'certificate-management': {
     locales: { en: { label: 'English', lang: 'en' } },
     defaultLocale: 'en',
