@@ -3,6 +3,7 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { itemLabels, menuLabels } from './src/i18n/mega-menu-translations.ts';
 import { isCanonicalReference } from './src/utils/canonical-provider.ts';
 import { suppressIndexToc } from './src/utils/index-toc.ts';
+import { normalizePublicationSidebar } from './src/utils/publication-sidebar.ts';
 
 const titleTranslations: Record<string, Record<string, string>> = { ...menuLabels, ...itemLabels };
 
@@ -60,6 +61,7 @@ export const onRequest = defineRouteMiddleware(async (context, next) => {
   if (repository !== 'f5-sales-demo/certificate-management' && indexSlugs.size > 0) {
     route.sidebar = filterIndexPages(route.sidebar, indexSlugs);
   }
+  route.sidebar = normalizePublicationSidebar(repository, route.sidebar);
 
   if (route.lang && route.lang !== 'en') {
     const translated = titleTranslations[route.siteTitle]?.[route.lang];
