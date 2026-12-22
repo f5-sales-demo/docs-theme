@@ -19,6 +19,12 @@ jobs:
     runs-on: docs-socketless
     environment: release
     steps:
+      - name: Select the fleet Node.js runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1' # fleet-node-version
+          package-manager-cache: false
+
       - name: Verify independently resolved latest npm publication
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
